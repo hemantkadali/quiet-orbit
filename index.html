@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Quiet Orbit, a study tracker with timers, planner and reports.">
+<meta name="apple-mobile-web-app-title" content="Quiet Orbit">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b5ce2'/%3E%3Cstop offset='1' stop-color='%232a1e6b'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23b9c4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23s)'/%3E%3Ccircle cx='246' cy='246' r='128' fill='none' stroke='%23fff' stroke-opacity='.18' stroke-width='46'/%3E%3Cpath d='M336.500 336.500A128 128 0 1 1 374 246' fill='none' stroke='url(%23r)' stroke-width='46' stroke-linecap='round'/%3E%3Cpath d='M300 300L350 350' stroke='%23fff' stroke-width='46' stroke-linecap='round'/%3E%3Ccircle cx='404' cy='404' r='30' fill='%23ffd166'/%3E%3C/svg%3E">
+<title>Quiet Orbit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="formulas" aria-hidden="true"></canvas>
+<main>
+  <div class="date" id="date"></div>
+  <h1 id="title">Timer</h1>
+  <p class="note" id="note" hidden></p>
+
+  <section id="v-timer" class="split">
+    <div class="stick">
+    <div class="card warn" id="warn" role="alert" hidden></div>
+    <div class="card watch">
+      <div class="seg two"><button data-mode="watch">Stopwatch</button><button data-mode="pomo">Pomodoro</button></div>
+      <div class="dial">
+        <svg viewBox="0 0 200 200" aria-hidden="true" id="dial"></svg>
+        <div class="readout"><div id="time" role="timer">00:00.00</div><div id="status">Loading…</div></div>
+      </div>
+      <div class="controls">
+        <button class="round" id="reset">Reset</button>
+        <button class="round go" id="toggle">Start</button>
+      </div>
+      <button class="save" id="save">Save session</button>
+      <button class="finish" id="finish">Mark task done</button>
+      <button class="finish" id="focus">Focus mode</button>
+      <button class="finish" id="mini">Mini widget</button>
+    </div>
+    </div>
+    <div>
+    <div id="examBox" hidden><h2>Exam countdown</h2><div class="card" id="examsTop"></div></div>
+    <h2>Task slots</h2>
+    <div id="slots"></div>
+    <div class="card" style="margin-top:12px">
+      <form id="addSlot" class="slotform">
+        <input id="taskName" maxlength="60" placeholder="New task" aria-label="Task name" class="wide">
+        <select id="taskTopic" aria-label="Topic"></select>
+        <input id="taskAt" type="time" aria-label="Planned time (optional)">
+        <button class="wide">Add slot</button>
+      </form>
+    </div>
+    <h2>Daily goal</h2>
+    <div class="card goal" id="goal"></div>
+    <h2>Today</h2>
+    <div class="card" id="today"></div>
+    </div>
+  </section>
+
+  <section id="v-stats" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="cols">
+      <div>
+        <h2>Session records</h2>
+        <div class="card records" id="records"></div>
+      </div>
+      <div>
+        <h2>Focus time</h2>
+        <div class="seg"><button data-period="day">Daily</button><button data-period="week">Weekly</button><button data-period="month">Monthly</button><button data-period="year">Yearly</button></div>
+        <div class="card chart">
+          <div class="pager"><button data-step="-1" aria-label="Previous period">‹</button><b id="periodName"></b><button data-step="1" id="next" aria-label="Next period">›</button></div>
+          <div class="sub" id="periodTotal"></div>
+          <div id="chart"></div>
+        </div>
+      </div>
+    </div>
+    <h2>Weekly review</h2>
+    <div class="card" id="review"></div>
+    <h2>Year grid</h2>
+    <div class="card chart">
+      <div class="pager"><button data-year="-1" aria-label="Previous year">‹</button><b id="yearName"></b><button data-year="1" id="nextYear" aria-label="Next year">›</button></div>
+      <div class="heatwrap" id="heat"></div>
+      <div class="sub" id="heatInfo"></div>
+    </div>
+    <div class="cols">
+      <div><h2>By topic</h2><div class="card" id="bySub"></div></div>
+      <div><h2>By task</h2><div class="card" id="byTask"></div></div>
+    </div>
+    <h2>Session history</h2>
+    <div class="card" id="history"></div>
+    <button class="finish" id="older" style="display:block;width:100%">Show older sessions</button>
+  </section>
+
+  <section id="v-plan" hidden>
+    <div class="card chart">
+      <div class="pager"><button data-month="-1" aria-label="Previous month">‹</button><b id="monthName"></b><button data-month="1" aria-label="Next month">›</button></div>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span><i class="ok"></i>Completed</span><span><i class="due"></i>Planned</span></div>
+    </div>
+    <h2 id="dayName"></h2>
+    <div class="card">
+      <div id="dayList"></div>
+      <form id="addEvent" class="slotform">
+        <input id="evTitle" maxlength="60" placeholder="New planned event" aria-label="Event title" class="wide">
+        <select id="evTopic" aria-label="Event topic"></select>
+        <input id="evAt" type="time" aria-label="Event time (optional)">
+        <button class="wide">Add to this day</button>
+      </form>
+    </div>
+    <div class="cols">
+      <div><h2>Completed tasks</h2><div class="card" id="doneList"></div></div>
+      <div><h2>Planned events</h2><div class="card" id="planList"></div></div>
+    </div>
+  </section>
+
+  <section id="v-subjects" hidden>
+    <h2>Appearance</h2>
+    <div class="seg three" id="themes"><button data-look="system">System</button><button data-look="light">Light</button><button data-look="dark">Dark</button></div>
+    <h2>Effects</h2>
+    <div class="card" id="fxCard">
+      <label class="row"><span class="grow">Formula background</span><input type="checkbox" class="switch" data-fx="bg"></label>
+      <label class="row"><span>Formula speed</span><input type="range" data-fx="speed" min="0.1" max="2" step="0.1"></label>
+      <label class="row"><span>Formula strength</span><input type="range" data-fx="strength" min="0.3" max="3" step="0.1"></label>
+      <label class="row"><span class="grow">Click glow</span><input type="checkbox" class="switch" data-fx="glow"></label>
+      <label class="row"><span class="grow">Button bounce</span><input type="checkbox" class="switch" data-fx="bounce"></label>
+      <label class="row"><span class="grow">Goal celebration</span><input type="checkbox" class="switch" data-fx="party"></label>
+      <label class="row"><span class="grow">Smooth transitions</span><input type="checkbox" class="switch" data-fx="slide"></label>
+      <label class="row"><span class="grow">Pomodoro sound</span><input type="checkbox" class="switch" data-fx="sound"></label>
+    </div>
+    <h2>Pomodoro length</h2>
+    <div class="card">
+      <label class="row"><span class="grow">Study minutes</span><input type="number" class="num" id="work" min="1" max="180"></label>
+      <label class="row"><span class="grow">Break minutes</span><input type="number" class="num" id="brk" min="1" max="60"></label>
+    </div>
+    <h2>Exams and deadlines</h2>
+    <div class="card"><div id="examList"></div>
+      <form id="addExam" class="slotform">
+        <input id="exName" maxlength="40" placeholder="Exam or deadline" aria-label="Exam name" class="wide">
+        <input id="exDate" type="date" aria-label="Exam date" class="wide">
+        <button class="wide">Add countdown</button>
+      </form>
+    </div>
+    <h2>Add past study time</h2>
+    <div class="card">
+      <form id="addTime" class="slotform">
+        <input id="mTask" maxlength="60" placeholder="What did you study?" aria-label="Task" class="wide">
+        <select id="mTopic" aria-label="Topic" class="wide"></select>
+        <input id="mDate" type="date" aria-label="Date">
+        <input id="mAt" type="time" aria-label="Start time">
+        <input id="mMin" type="number" min="1" max="720" placeholder="Minutes" aria-label="Minutes studied" class="wide">
+        <button class="wide">Add time</button>
+      </form>
+    </div>
+    <h2>Backup</h2>
+    <div class="card"><button class="row action" id="backup">Download full backup</button><button class="row action" id="restore">Restore from backup</button><button class="row action" id="export">Export sessions as CSV</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+    <h2>Forgotten timer</h2>
+    <div class="card"><label class="row"><span class="grow">Warn after (hours)</span><input type="number" class="num" id="limit" min="1" max="12"></label></div>
+    <div id="syncBox" hidden></div>
+    <h2>Topics</h2>
+    <div class="card"><div id="subList"></div>
+      <form id="add"><input id="newSub" maxlength="30" placeholder="New topic" aria-label="New topic name"><button>Add</button></form>
+    </div>
+  </section>
+</main>
+
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Edit"><form id="sheetForm"></form></div>
+<div id="widget" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<nav><div>
+  <button data-tab="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5M12 2.5V5"/></svg>Timer</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Report</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Planner</button>
+  <button data-tab="subjects"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/></svg>More</button>
+</div></nav>
+
+<script src="app.js"></script>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="sync.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "quiet-orbit",
+  "version": "2.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  },
+  "scripts": {
+    "check": "node --check app.js && node --check sync.js && node --check config.js"
+  }
+}
